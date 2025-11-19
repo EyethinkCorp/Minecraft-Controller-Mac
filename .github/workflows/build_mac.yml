@@ -1,0 +1,41 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10' 
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        # PyInstaller lo installiamo qui direttamente per sicurezza
+        pip install pyinstaller
+
+    - name: Build with PyInstaller
+      run: |
+        # Crea l'app standalone
+        pyinstaller --noconfirm --onedir --windowed --icon=NONE --name "MinecraftController" main.py
+
+    - name: Zip the App
+      run: |
+        cd dist
+        zip -r MinecraftController_Mac.zip MinecraftController.app
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Mac-App-Download
+        path: dist/MinecraftController_Mac.zip
