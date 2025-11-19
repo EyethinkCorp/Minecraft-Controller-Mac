@@ -20,18 +20,23 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        # PyInstaller lo installiamo qui direttamente per sicurezza
-        pip install pyinstaller
+        # Installiamo librerie di supporto per la compilazione
+        pip install setuptools wheel
+        # Installiamo le librerie del progetto
+        pip install customtkinter pygame pynput
+        # Installiamo PyInstaller e gli hooks per customtkinter
+        pip install pyinstaller pyinstaller-hooks-contrib
 
     - name: Build with PyInstaller
       run: |
-        # Crea l'app standalone
-        pyinstaller --noconfirm --onedir --windowed --icon=NONE --name "MinecraftController" main.py
+        # --collect-all customtkinter è FONDAMENTALE per evitare errori
+        # --clean pulisce la cache
+        pyinstaller --noconfirm --onedir --windowed --clean --collect-all customtkinter --name "MinecraftController" main.py
 
     - name: Zip the App
       run: |
         cd dist
+        # Zippiamo l'app preservando i permessi
         zip -r MinecraftController_Mac.zip MinecraftController.app
 
     - name: Upload Artifact
